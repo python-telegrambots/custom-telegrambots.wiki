@@ -1,0 +1,124 @@
+## Explanations
+Example of a bot that feeds you random fast foods, till you get filled with them
+
+It's an example of keep tracking of user, make handlers related and share data between them.
+
+## Code
+
+``` py
+import asyncio
+import random
+from typing import Any, Optional
+
+from telegrambots.custom import TelegramBot, Dispatcher
+from telegrambots.custom.contexts import (
+    MessageContext,
+    CallbackQueryContext,
+    ContextTemplate,
+)
+from telegrambots.custom import message_filters as mf, callback_query_filters as cf
+from telegrambots.custom.key_resolvers import (
+    CallbackQuerySenderId,
+    CallbackQueryMessageId,
+)
+from telegrambots.custom.contexts import ContinueWithInfo
+from telegrambots.wrapper.types.objects import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
+
+
+bot = TelegramBot("BOT_TOKEN")
+dp = Dispatcher(bot)
+
+
+def my_continue_with(
+    context: ContextTemplate, user_id: int, message_id: int, **kwargs: Any
+):
+    keys = [
+        CallbackQuerySenderId(user_id),
+        CallbackQueryMessageId(message_id),
+    ]
+    return context.continue_with_many(
+        ContinueWithInfo.with_callback_query("gimme_food", keys, **kwargs),
+    )
+
+
+my_keyboard = InlineKeyboardMarkup(
+    InlineKeyboardButton.with_callback_data("🌭🍕🍔🍟", "gimme")
+)
+
+
+def random_fastfood():
+    return random.choice(["🌭", "🍕", "🍔", "🍟"])
+
+
+def get_ate_count(**kwargs: int):
+    return (
+        "Let us just eat some fast food! ...\n\n"
+        "🍟 - {🍟}\n🍔 - {🍔}\n🍕 - {🍕}\n🌭 - {🌭}".format(**kwargs)
+    )
+
+
+def check_capacity(maximum: int = 5, **kwargs: int) -> Optional[str]:
+    if sum(x for x in kwargs.values()) >= maximum:
+        sort_it = sorted(kwargs.items(), key=lambda x: x[1], reverse=True)
+        return sort_it[0][0]
+    return None
+
+
+@dp.register_message_handler(mf.regex("^/start") & mf.private)
+async def starting(context: MessageContext):
+    my_fastfoods = {"🌭": 0, "🍕": 0, "🍔": 0, "🍟": 0}
+
+    message = await context.reply_text(
+        get_ate_count(**my_fastfoods), reply_markup=my_keyboard
+    )
+
+    if context.update.from_user:
+        my_continue_with(
+            context, context.update.from_user.id, message.message_id, **my_fastfoods
+        )
+
+
+@dp.register_callback_query_handler(
+    cf.regex("^gimme$"), continue_after=["starting", "gimme_food"]
+)
+async def gimme_food(context: CallbackQueryContext, **kwargs: Any):
+    if context.update.from_user and context.update.message:
+        maximum = check_capacity(**kwargs)
+        if maximum is not None:
+            await context.answer("Looks like it's your maximum capacity.")
+            await context.edit_reply_markup()
+            await context.bot.send_message(context.update.from_user.id, maximum)
+            return
+
+        fast_food = random_fastfood()
+        await context.answer(f"Time to eat some {fast_food}!")
+        kwargs[fast_food] += 1
+
+        await context.edit_text(get_ate_count(**kwargs), reply_markup=my_keyboard)
+
+        my_continue_with(
+            context,
+            context.update.from_user.id,
+            context.update.message.message_id,
+            **kwargs,
+        )
+
+
+async def main():
+    async with bot:
+        me = await bot.get_me()
+        print(me.pretty_str())
+
+        print("Streaming updates ...")
+        # For now you should fetch updates manually and feed them to dispatcher.
+        async for update in bot.stream_updates(["message", "callback_query"]):
+            await dp.feed_update(update)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
+```
