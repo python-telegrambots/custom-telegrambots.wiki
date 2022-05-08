@@ -1,7 +1,7 @@
 ## Explanations
-Example of a bot that feeds you random fast foods, till you get filled with them
+Example of a bot that feeds you random fast foods, till you get filled with them.
 
-It's an example of keep tracking of user, make handlers related and share data between them.
+It's an example of keep tracking of a user, make handlers related and share data between them.
 
 ## Code
 
