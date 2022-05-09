@@ -16,7 +16,7 @@ bot = TelegramBot("BOT_TOKEN")
 dp = Dispatcher(bot)
 
 
-@dp.register_message_handler(mf.regex("^/start") & mf.private)
+@dp.add.handlers.via_decorator.message(mf.regex("^/start") & mf.private)
 async def starting(context: MessageContext):
     message = await context.reply_text("Started")
 
