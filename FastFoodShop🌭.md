@@ -39,7 +39,7 @@ def my_continue_with(
         CallbackQuerySenderId(user_id),
         CallbackQueryMessageId(message_id),
     ]
-    return context.continue_with_many(
+    return context.continue_with.many(
         ContinueWithInfo.with_callback_query("gimme_food", keys, **kwargs),
     )
 
@@ -67,7 +67,7 @@ def check_capacity(maximum: int = 5, **kwargs: int) -> Optional[str]:
     return None
 
 
-@dp.register_message_handler(mf.regex("^/start") & mf.private)
+@dp.add.handlers.via_decorator.message(mf.regex("^/start") & mf.private)
 async def starting(context: MessageContext):
     my_fastfoods = {"🌭": 0, "🍕": 0, "🍔": 0, "🍟": 0}
 
@@ -81,7 +81,7 @@ async def starting(context: MessageContext):
         )
 
 
-@dp.register_callback_query_handler(
+@dp.add.handlers.via_decorator.callback_query(
     cf.regex("^gimme$"), continue_after=["starting", "gimme_food"]
 )
 async def gimme_food(context: CallbackQueryContext, **kwargs: Any):
