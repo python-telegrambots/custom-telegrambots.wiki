@@ -6,29 +6,33 @@ It's an example of keep tracking of a user, make handlers related and share data
 ## Code
 
 ``` py
+import sys
 import asyncio
+import logging
 import random
 from typing import Any, Optional
 
-from telegrambots.custom import TelegramBot, Dispatcher
-from telegrambots.custom.contexts import (
+from src.telegrambots.custom import (
+    TelegramBot,
+    Dispatcher,
     MessageContext,
     CallbackQueryContext,
     ContextTemplate,
-)
-from telegrambots.custom import message_filters as mf, callback_query_filters as cf
-from telegrambots.custom.key_resolvers import (
-    CallbackQuerySenderId,
+    ContinueWithInfo,
     CallbackQueryMessageId,
+    CallbackQuerySenderId,
+    message_filters as mf,
+    callback_query_filters as cf,
 )
-from telegrambots.custom.contexts import ContinueWithInfo
 from telegrambots.wrapper.types.objects import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
 )
 
 
-bot = TelegramBot("BOT_TOKEN")
+logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+
+bot = TelegramBot("5373053513:AAFjuooGr532lOILaylmG9RjO4XIawLxNzU")
 dp = Dispatcher(bot)
 
 
