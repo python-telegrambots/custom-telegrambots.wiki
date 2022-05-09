@@ -11,17 +11,16 @@ import random
 import sys
 from typing import Any, Optional
 
-from telegrambots.custom import (
+from src.telegrambots.custom import (
     CallbackQueryContext,
-    CallbackQueryMessageId,
-    CallbackQuerySenderId,
     ContextTemplate,
     ContinueWithInfo,
     MessageContext,
     TelegramBot,
+    KeyBuilder,
 )
-from telegrambots.custom import callback_query_filters as cf
-from telegrambots.custom import message_filters as mf
+from src.telegrambots.custom import callback_query_filters as cf
+from src.telegrambots.custom import message_filters as mf
 from telegrambots.wrapper.types.objects import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -36,10 +35,12 @@ dp = bot.dispatcher
 def my_continue_with(
     context: ContextTemplate, user_id: int, message_id: int, **kwargs: Any
 ):
-    keys = [
-        CallbackQuerySenderId(user_id),
-        CallbackQueryMessageId(message_id),
-    ]
+    keys = (
+        KeyBuilder.for_callback_query()
+        .from_user(user_id)
+        .from_message(message_id)
+        .build()
+    )
     return context.continue_with.many(
         ContinueWithInfo.with_callback_query("gimme_food", keys, **kwargs),
     )
