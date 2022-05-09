@@ -7,9 +7,12 @@ This is almost the quickest way you can setup an handler and listen for updates.
 ``` py
 import asyncio
 
-from telegrambots.custom import TelegramBot, Dispatcher
-from telegrambots.custom.contexts import MessageContext
-from telegrambots.custom import message_filters as mf
+from telegrambots.custom import (
+    TelegramBot,
+    Dispatcher,
+    MessageContext,
+    message_filters as mf,
+)
 
 
 bot = TelegramBot("BOT_TOKEN")
@@ -18,7 +21,7 @@ dp = Dispatcher(bot)
 
 @dp.add.handlers.via_decorator.message(mf.regex("^/start") & mf.private)
 async def starting(context: MessageContext):
-    message = await context.reply_text("Started")
+    await context.reply_text("Started")
 
 
 async def main():
@@ -34,4 +37,5 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
 ```
