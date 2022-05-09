@@ -6,34 +6,31 @@ It's an example of keep tracking of a user, make handlers related and share data
 ## Code
 
 ``` py
-import sys
-import asyncio
 import logging
 import random
+import sys
 from typing import Any, Optional
 
-from src.telegrambots.custom import (
-    TelegramBot,
-    Dispatcher,
-    MessageContext,
+from telegrambots.custom import (
     CallbackQueryContext,
-    ContextTemplate,
-    ContinueWithInfo,
     CallbackQueryMessageId,
     CallbackQuerySenderId,
-    message_filters as mf,
-    callback_query_filters as cf,
+    ContextTemplate,
+    ContinueWithInfo,
+    MessageContext,
+    TelegramBot,
 )
+from telegrambots.custom import callback_query_filters as cf
+from telegrambots.custom import message_filters as mf
 from telegrambots.wrapper.types.objects import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
 )
 
-
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 
 bot = TelegramBot("5373053513:AAFjuooGr532lOILaylmG9RjO4XIawLxNzU")
-dp = Dispatcher(bot)
+dp = bot.dispatcher
 
 
 def my_continue_with(
@@ -111,18 +108,7 @@ async def gimme_food(context: CallbackQueryContext, **kwargs: Any):
         )
 
 
-async def main():
-    async with bot:
-        me = await bot.get_me()
-        print(me.pretty_str())
-
-        print("Streaming updates ...")
-        # For now you should fetch updates manually and feed them to dispatcher.
-        async for update in bot.stream_updates(["message", "callback_query"]):
-            await dp.feed_update(update)
-
-
 if __name__ == "__main__":
-    asyncio.run(main())
+    dp.unlimited()
 
 ```
