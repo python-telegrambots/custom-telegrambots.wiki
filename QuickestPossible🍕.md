@@ -5,37 +5,21 @@ This is almost the quickest way you can setup an handler and listen for updates.
 ## Code
 
 ``` py
-import asyncio
-
-from telegrambots.custom import (
-    TelegramBot,
-    Dispatcher,
-    MessageContext,
-    message_filters as mf,
-)
+from telegrambots.custom import TelegramBot, MessageContext, filters as flts
 
 
 bot = TelegramBot("BOT_TOKEN")
-dp = Dispatcher(bot)
+dp = bot.dispatcher
 
 
-@dp.add.handlers.via_decorator.message(mf.regex("^/start") & mf.private)
+@dp.add.handlers.via_decorator.message(
+    flts.messages.regex("^/start") & flts.messages.private
+)
 async def starting(context: MessageContext):
     await context.reply_text("Started")
 
 
-async def main():
-    async with bot:
-        me = await bot.get_me()
-        print(me.pretty_str())
-
-        print("Streaming updates ...")
-        # For now you should fetch updates manually and feed them to dispatcher.
-        async for update in bot.stream_updates(["message"]):
-            await dp.feed_update(update)
-
-
 if __name__ == "__main__":
-    asyncio.run(main())
+    dp.unlimited("message")
 
 ```
