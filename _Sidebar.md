@@ -1,1 +1,1 @@
-Here we have funny usage examples of Custom-TelegramBots. with taste of some fast foods
+Here we have funny usage examples of **Custom-TelegramBots**. with the taste of some fast foods 🍿.
