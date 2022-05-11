@@ -46,7 +46,7 @@ async def starting(context: MessageContext):
         )
         async def _(context: CallbackQueryContext):
             await context.answer(f"You clicked on {context.data}!", show_alert=True)
-            context.continue_with.self_shared_keys()
+            context.continue_with.self_shared_keys() # Listen for clicks again.
 
 
 if __name__ == "__main__":
