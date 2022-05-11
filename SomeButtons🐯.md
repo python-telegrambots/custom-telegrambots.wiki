@@ -42,11 +42,11 @@ async def starting(context: MessageContext):
             message.message_id,
             context.update.from_user.id,
             cf.any_callback,
-            other_continue_with=["_"],
+            allow_continue_after_self=True,
         )
         async def _(context: CallbackQueryContext):
             await context.answer(f"You clicked on {context.data}!", show_alert=True)
-            context.continue_with.self_shared_keys() # Listen for clicks again.
+            context.continue_with.self_shared_keys()
 
 
 if __name__ == "__main__":
