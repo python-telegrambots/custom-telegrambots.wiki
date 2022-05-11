@@ -9,7 +9,7 @@ from telegrambots.custom import message_filters as mf
 bot = TelegramBot("BOT_TOKEN")
 dp = bot.dispatcher
 
-dp.add_default_exception_handler()
+dp.add_default_exception_handler() # prints exceptions occurred inside handlers.
 
 
 @dp.add.handlers.via_decorator.message(mf.Regex("^/start") & mf.private)
@@ -24,11 +24,11 @@ async def starting(context: MessageContext):
 
         @context.continue_with.this.text_input_from(
             context.update.from_user.id,
-            other_continue_with=["_"],
-            random_number=random_number,
-            tries=0,
+            other_continue_with=["_"], # Allows following handler to be continued with itself. ( in additional to the parent handler ( `starting` ))
+            random_number=random_number, # Custom data can be shared between handlers
+            tries=0, # Custom data
         )
-        async def _(context: MessageContext, **kwargs: Any):
+        async def _(context: MessageContext, **kwargs: Any): # Custom data are in kwargs
             if not context.update.from_user:
                 return
 
@@ -68,7 +68,7 @@ async def starting(context: MessageContext):
                     )
                 )
                 context.continue_with.message(
-                    "_",
+                    "_", # Continue with this handler again to ask for another input.
                     KeyBuilder.for_message()
                     .from_user(context.update.from_user.id)
                     .build(),
