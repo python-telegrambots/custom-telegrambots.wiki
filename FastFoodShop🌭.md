@@ -6,30 +6,26 @@ It's an example of keep tracking of a user, make handlers related and share data
 ## Code
 
 ``` py
-import logging
 import random
-import sys
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
-from src.telegrambots.custom import (
+from telegrambots.custom import (
     CallbackQueryContext,
     ContextTemplate,
     ContinueWithInfo,
+    KeyBuilder,
     MessageContext,
     TelegramBot,
-    KeyBuilder,
 )
-from src.telegrambots.custom import callback_query_filters as cf
-from src.telegrambots.custom import message_filters as mf
-from telegrambots.wrapper.types.objects import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-)
+from telegrambots.custom import callback_query_filters as cf
+from telegrambots.custom import message_filters as mf
+from telegrambots.custom.helpers import InlineButtonBuilder
 
-logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 
-bot = TelegramBot("5373053513:AAFjuooGr532lOILaylmG9RjO4XIawLxNzU")
+bot = TelegramBot("BOT_TOKEN")
 dp = bot.dispatcher
+
+dp.add_default_exception_handler()
 
 
 def my_continue_with(
@@ -46,30 +42,34 @@ def my_continue_with(
     )
 
 
-my_keyboard = InlineKeyboardMarkup(
-    InlineKeyboardButton.with_callback_data("🌭🍕🍔🍟", "gimme")
-)
+my_keyboard = InlineButtonBuilder(lambda b: b.with_callback_data("🌭🍕🍔🍟", "gimme"))()
+
+fast_foods = ("🌭", "🍕", "🍔", "🍟")
+
+
+def foods_selector(mapping: Mapping[str, Any]):
+    return {k: mapping[k] for k in mapping if k in fast_foods}
 
 
 def random_fastfood():
-    return random.choice(["🌭", "🍕", "🍔", "🍟"])
+    return random.choice(fast_foods)
 
 
-def get_ate_count(**kwargs: int):
+def get_ate_count(**fast_foods: int):
     return (
         "Let us just eat some fast food! ...\n\n"
-        "🍟 - {🍟}\n🍔 - {🍔}\n🍕 - {🍕}\n🌭 - {🌭}".format(**kwargs)
+        "🍟 - {🍟}\n🍔 - {🍔}\n🍕 - {🍕}\n🌭 - {🌭}".format(**fast_foods)
     )
 
 
-def check_capacity(maximum: int = 5, **kwargs: int) -> Optional[str]:
-    if sum(x for x in kwargs.values()) >= maximum:
-        sort_it = sorted(kwargs.items(), key=lambda x: x[1], reverse=True)
+def check_capacity(maximum: int = 5, **fast_foods: int) -> Optional[str]:
+    if sum(x for x in fast_foods.values()) >= maximum:
+        sort_it = sorted(fast_foods.items(), key=lambda x: x[1], reverse=True)
         return sort_it[0][0]
     return None
 
 
-@dp.add.handlers.via_decorator.message(mf.regex("^/start") & mf.private)
+@dp.add.handlers.via_decorator.message(mf.Regex("^/start") & mf.private)
 async def starting(context: MessageContext):
     my_fastfoods = {"🌭": 0, "🍕": 0, "🍔": 0, "🍟": 0}
 
@@ -86,9 +86,9 @@ async def starting(context: MessageContext):
 @dp.add.handlers.via_decorator.callback_query(
     cf.regex("^gimme$"), continue_after=["starting", "gimme_food"]
 )
-async def gimme_food(context: CallbackQueryContext, **kwargs: Any):
+async def gimme_food(context: CallbackQueryContext):
     if context.update.from_user and context.update.message:
-        maximum = check_capacity(**kwargs)
+        maximum = check_capacity(**foods_selector(context))
         if maximum is not None:
             await context.answer("Looks like it's your maximum capacity.")
             await context.edit_reply_markup()
@@ -97,15 +97,17 @@ async def gimme_food(context: CallbackQueryContext, **kwargs: Any):
 
         fast_food = random_fastfood()
         await context.answer(f"Time to eat some {fast_food}!")
-        kwargs[fast_food] += 1
+        context[fast_food] += 1
 
-        await context.edit_text(get_ate_count(**kwargs), reply_markup=my_keyboard)
+        await context.edit_text(
+            get_ate_count(**foods_selector(context)), reply_markup=my_keyboard
+        )
 
         my_continue_with(
             context,
             context.update.from_user.id,
             context.update.message.message_id,
-            **kwargs,
+            **context,
         )
 
 
