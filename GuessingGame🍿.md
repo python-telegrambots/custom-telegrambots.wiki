@@ -2,8 +2,8 @@
 import random
 from typing import cast
 
-from src.telegrambots.custom import MessageContext, TelegramBot
-from src.telegrambots.custom import message_filters as mf
+from telegrambots.custom import MessageContext, TelegramBot
+from telegrambots.custom import message_filters as mf
 
 
 bot = TelegramBot("BOT_TOKEN")
