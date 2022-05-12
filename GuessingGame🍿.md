@@ -1,15 +1,15 @@
 ``` py
 import random
-from typing import Any, cast
+from typing import cast
 
-from telegrambots.custom import KeyBuilder, MessageContext, TelegramBot
-from telegrambots.custom import message_filters as mf
+from src.telegrambots.custom import MessageContext, TelegramBot
+from src.telegrambots.custom import message_filters as mf
 
 
-bot = TelegramBot("BOT_TOKEN")
+bot = TelegramBot("2015323878:AAEng0bPfJuAAOAPKgcuhrSDo-K0Jqh24fA")
 dp = bot.dispatcher
 
-dp.add_default_exception_handler() # prints exceptions occurred inside handlers.
+dp.add_default_exception_handler()  # prints exceptions occurred inside handlers.
 
 
 @dp.add.handlers.via_decorator.message(mf.Regex("^/start") & mf.private)
@@ -24,18 +24,20 @@ async def starting(context: MessageContext):
 
         @context.continue_with.this.text_input_from(
             context.update.from_user.id,
-            other_continue_with=["_"], # Allows following handler to be continued with itself. ( in additional to the parent handler ( `starting` ))
-            random_number=random_number, # Custom data can be shared between handlers
-            tries=0, # Custom data
+            other_continue_with=[
+                "_"
+            ],  # Allows following handler to be continued with itself. ( in additional to the parent handler ( `starting` ))
+            random_number=random_number,  # Custom data can be shared between handlers
+            tries=0,  # Custom data
         )
-        async def _(context: MessageContext, **kwargs: Any): # Custom data are in kwargs
+        async def _(context: MessageContext):
             if not context.update.from_user:
                 return
 
             maximum_tries = 5
             text = cast(str, context.update.text)
             finished = False
-            random_number: int = kwargs["random_number"]
+            random_number: int = context["random_number"]  # Custom data are here
 
             try:
                 guess = int(text)
@@ -54,26 +56,20 @@ async def starting(context: MessageContext):
                 await context.reply_text("Please send a number.")
 
             if not finished:
-                if kwargs["tries"] == maximum_tries:
+                if context["tries"] == maximum_tries:
                     finished = True
                     await context.reply_text(
                         f"You have reached the maximum number of tries. The number was {random_number}."
                     )
                     return
 
-                kwargs["tries"] += 1
+                context["tries"] += 1
                 await context.reply_text(
                     "Try again, You have {} tries left.".format(
-                        maximum_tries - kwargs["tries"] + 1
+                        maximum_tries - context["tries"] + 1
                     )
                 )
-                context.continue_with.message(
-                    "_", # Continue with this handler again to ask for another input.
-                    KeyBuilder.for_message()
-                    .from_user(context.update.from_user.id)
-                    .build(),
-                    **kwargs,
-                )
+                context.continue_with.self_shared_keys(**context)
 
 
 if __name__ == "__main__":
