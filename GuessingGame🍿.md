@@ -6,7 +6,7 @@ from src.telegrambots.custom import MessageContext, TelegramBot
 from src.telegrambots.custom import message_filters as mf
 
 
-bot = TelegramBot("2015323878:AAEng0bPfJuAAOAPKgcuhrSDo-K0Jqh24fA")
+bot = TelegramBot("BOT_TOKEN")
 dp = bot.dispatcher
 
 dp.add_default_exception_handler()  # prints exceptions occurred inside handlers.
