@@ -13,7 +13,7 @@ dp = bot.dispatcher
 
 
 @dp.add.handlers.via_decorator.message(
-    flts.messages.regex("^/start") & flts.messages.private
+    flts.messages.Regex("^/start") & flts.messages.private
 )
 async def starting(context: MessageContext):
     await context.reply_text("Started")
